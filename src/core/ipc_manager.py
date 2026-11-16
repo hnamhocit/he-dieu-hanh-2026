@@ -67,6 +67,7 @@ class ProcessDescriptor:
     thread: Optional[threading.Thread] = None
 
     def to_dict(self) -> dict[str, Any]:
+        """Chuyển đổi thông tin PCB thành dictionary."""
         return {
             "process_id": self.process_id,
             "role": self.role.value,
@@ -82,7 +83,7 @@ class ProcessDescriptor:
 class IPCManager:
     """
     Bộ điều phối vòng đời tiến trình và tài nguyên IPC (Process Lifecycle & Resource Manager).
-    
+
     Hỗ trợ điều phối các cơ chế IIPCMechanism (SharedMemory, MessageQueue) cùng
     các worker Producer và Consumer, đảm bảo an toàn đa luồng, kiểm soát trạng thái
     Start/Pause/Stop/Reset và cơ chế Fail-safe Cleanup giải phóng 100% tài nguyên.
@@ -110,13 +111,20 @@ class IPCManager:
             if mech_upper == "SHARED_MEMORY":
                 self._mechanism: IIPCMechanism = SharedMemory(capacity=capacity)
             elif mech_upper in ("MESSAGE_QUEUE", "PRIORITY_QUEUE"):
-                self._mechanism = MessageQueue(capacity=capacity, is_priority=is_priority or mech_upper == "PRIORITY_QUEUE")
+                self._mechanism = MessageQueue(
+                    capacity=capacity,
+                    is_priority=is_priority or mech_upper == "PRIORITY_QUEUE",
+                )
             else:
-                raise ValueError(f"Cơ chế IPC không hợp lệ: {mechanism}. Hỗ trợ: SHARED_MEMORY, MESSAGE_QUEUE")
+                raise ValueError(
+                    f"Cơ chế IPC không hợp lệ: {mechanism}. Hỗ trợ: SHARED_MEMORY, MESSAGE_QUEUE"
+                )
         elif isinstance(mechanism, IIPCMechanism):
             self._mechanism = mechanism
         else:
-            raise TypeError(f"mechanism phải là IIPCMechanism hoặc str, nhận {type(mechanism).__name__}")
+            raise TypeError(
+                f"mechanism phải là IIPCMechanism hoặc str, nhận {type(mechanism).__name__}"
+            )
 
         self._state = LifecycleState.IDLE
         self._state_lock = threading.RLock()
@@ -140,7 +148,10 @@ class IPCManager:
         if auto_cleanup_signals:
             self._setup_signal_handlers()
 
-        log_trace("IPC_MANAGER_INIT", f"Mechanism: {self._mechanism.__class__.__name__}, Capacity: {capacity}")
+        log_trace(
+            "IPC_MANAGER_INIT",
+            f"Mechanism: {self._mechanism.__class__.__name__}, Capacity: {capacity}",
+        )
 
     @property
     def mechanism(self) -> IIPCMechanism:
@@ -172,7 +183,7 @@ class IPCManager:
     def start(self) -> bool:
         """
         Bắt đầu hoặc tiếp tục vòng đời thực thi hệ thống.
-        
+
         Returns:
             True nếu khởi động thành công hoặc chuyển từ PAUSED -> RUNNING.
         """
@@ -195,7 +206,7 @@ class IPCManager:
     def pause(self) -> bool:
         """
         Tạm dừng hệ thống điều phối (các worker sẽ đợi tại điểm chốt).
-        
+
         Returns:
             True nếu chuyển từ RUNNING sang PAUSED thành công.
         """
@@ -208,7 +219,11 @@ class IPCManager:
 
             # Cập nhật trạng thái các tiến trình đang hoạt động thành PAUSED
             for pcb in self._processes.values():
-                if pcb.status in (ProcessStatus.RUNNING, ProcessStatus.CREATED, ProcessStatus.BLOCKED):
+                if pcb.status in (
+                    ProcessStatus.RUNNING,
+                    ProcessStatus.CREATED,
+                    ProcessStatus.BLOCKED,
+                ):
                     pcb.status = ProcessStatus.PAUSED
 
             log_trace("IPC_MANAGER_PAUSE", "System paused successfully")
@@ -217,7 +232,7 @@ class IPCManager:
     def resume(self) -> bool:
         """
         Tiếp tục thực thi hệ thống sau khi Pause.
-        
+
         Returns:
             True nếu chuyển từ PAUSED sang RUNNING thành công.
         """
@@ -239,10 +254,10 @@ class IPCManager:
     def stop(self, timeout: float = 2.0) -> bool:
         """
         Dừng nhẹ nhàng toàn bộ các tiến trình và worker đang hoạt động.
-        
+
         Args:
             timeout: Thời gian tối đa (giây) đợi các worker thread kết thúc.
-            
+
         Returns:
             True nếu toàn bộ worker đã dừng hoàn tất.
         """
@@ -256,7 +271,11 @@ class IPCManager:
 
             # Cập nhật trạng thái tiến trình
             for pcb in self._processes.values():
-                if pcb.status in (ProcessStatus.RUNNING, ProcessStatus.PAUSED, ProcessStatus.BLOCKED):
+                if pcb.status in (
+                    ProcessStatus.RUNNING,
+                    ProcessStatus.PAUSED,
+                    ProcessStatus.BLOCKED,
+                ):
                     pcb.status = ProcessStatus.TERMINATED
 
             log_trace("IPC_MANAGER_STOP", f"Stopping {len(self._worker_threads)} workers")
@@ -271,7 +290,10 @@ class IPCManager:
         with self._state_lock:
             self._worker_threads = [th for th in self._worker_threads if th.is_alive()]
             all_stopped = len(self._worker_threads) == 0
-            log_trace("IPC_MANAGER_STOP_COMPLETE", f"Remaining active threads: {len(self._worker_threads)}")
+            log_trace(
+                "IPC_MANAGER_STOP_COMPLETE",
+                f"Remaining active threads: {len(self._worker_threads)}",
+            )
             return all_stopped
 
     def reset(self) -> bool:
@@ -281,6 +303,9 @@ class IPCManager:
         - Gọi reset() trên cơ chế IPC (dọn sạch buffer/queue, hoàn nguyên Mutex/Semaphores).
         - Xóa bảng quản lý tiến trình.
         - Đặt trạng thái về IDLE.
+
+        Returns:
+            bool: True nếu reset thành công.
         """
         with self._state_lock:
             self.stop(timeout=1.0)
@@ -315,7 +340,10 @@ class IPCManager:
                     def _handler(signum, frame, s=sig):
                         self.cleanup()
                         original = self._registered_signals.get(s)
-                        if callable(original) and original not in (signal.SIG_IGN, signal.SIG_DFL, _handler):
+                        if (
+                            callable(original)
+                            and original not in (signal.SIG_IGN, signal.SIG_DFL, _handler)
+                        ):
                             original(signum, frame)
                         elif original == signal.SIG_DFL:
                             sys.exit(128 + signum)
@@ -333,7 +361,7 @@ class IPCManager:
         - Python Runtime thoát (atexit).
         - Người dùng thoát khỏi Context Manager ('with IPCManager()').
         - Gọi chủ động bằng lệnh mgr.cleanup().
-        
+
         Phương thức này idempotent (có thể gọi nhiều lần mà không gây lỗi).
         """
         with self._state_lock:
@@ -356,7 +384,10 @@ class IPCManager:
                 log_trace("IPC_MANAGER_CLEANUP_WARN", f"Error resetting mechanism: {e}")
 
             # 3. Thu hồi và đóng các luồng nền
-            active_threads = [th for th in self._worker_threads if th.is_alive() and th is not threading.current_thread()]
+            active_threads = [
+                th for th in self._worker_threads
+                if th.is_alive() and th is not threading.current_thread()
+            ]
             for th in active_threads:
                 th.join(timeout=0.1)
 
@@ -371,11 +402,11 @@ class IPCManager:
     def register_process(self, process_id: str, role: ProcessRole | str) -> ProcessDescriptor:
         """
         Đăng ký một tiến trình vào bảng quản lý (PCB Table).
-        
+
         Args:
             process_id: Định danh tiến trình duy nhất (ví dụ: 'Producer_1').
             role: Vai trò ProcessRole.PRODUCER hoặc ProcessRole.CONSUMER.
-            
+
         Returns:
             ProcessDescriptor tương ứng.
         """
@@ -394,7 +425,7 @@ class IPCManager:
     def wait_if_paused(self) -> bool:
         """
         Hàm chặn kiểm tra cờ tạm dừng cho các worker.
-        
+
         Returns:
             True nếu tiếp tục được phép chạy; False nếu hệ thống yêu cầu dừng/hủy.
         """
@@ -409,17 +440,33 @@ class IPCManager:
         """
         Thực hiện gửi dữ liệu vào cơ chế IPC thông qua điều phối của Manager.
         Tự động ghi nhận thống kê và cập nhật trạng thái PCB.
+
+        Args:
+            item: Gói tin hoặc dữ liệu cần ghi vào bộ đệm.
+            process_id: Định danh tiến trình sản xuất.
+            timeout: Thời gian chờ tối đa (giây). 0.0 là non-blocking.
+
+        Returns:
+            IPCResult: Kết quả thao tác sản xuất.
         """
         pcb = self.register_process(process_id, ProcessRole.PRODUCER)
         pcb.last_active_time = time.time()
 
         if self._shutdown_event.is_set():
             pcb.status = ProcessStatus.TERMINATED
-            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="Manager đang shutdown.")
+            return IPCResult(
+                status=IPCStatus.ERROR.value,
+                success=False,
+                detail="Manager đang shutdown.",
+            )
 
         if not self.wait_if_paused():
             pcb.status = ProcessStatus.TERMINATED
-            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="Manager đã dừng.")
+            return IPCResult(
+                status=IPCStatus.ERROR.value,
+                success=False,
+                detail="Manager đã dừng.",
+            )
 
         pcb.status = ProcessStatus.RUNNING
         result = self._mechanism.produce(item=item, process_id=process_id, timeout=timeout)
@@ -440,17 +487,32 @@ class IPCManager:
         """
         Thực hiện nhận dữ liệu từ cơ chế IPC thông qua điều phối của Manager.
         Tự động ghi nhận thống kê và cập nhật trạng thái PCB.
+
+        Args:
+            process_id: Định danh tiến trình tiêu thụ.
+            timeout: Thời gian chờ tối đa (giây). 0.0 là non-blocking.
+
+        Returns:
+            IPCResult: Kết quả thao tác tiêu thụ.
         """
         pcb = self.register_process(process_id, ProcessRole.CONSUMER)
         pcb.last_active_time = time.time()
 
         if self._shutdown_event.is_set():
             pcb.status = ProcessStatus.TERMINATED
-            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="Manager đang shutdown.")
+            return IPCResult(
+                status=IPCStatus.ERROR.value,
+                success=False,
+                detail="Manager đang shutdown.",
+            )
 
         if not self.wait_if_paused():
             pcb.status = ProcessStatus.TERMINATED
-            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="Manager đã dừng.")
+            return IPCResult(
+                status=IPCStatus.ERROR.value,
+                success=False,
+                detail="Manager đã dừng.",
+            )
 
         pcb.status = ProcessStatus.RUNNING
         result = self._mechanism.consume(process_id=process_id, timeout=timeout)
@@ -477,6 +539,16 @@ class IPCManager:
     ) -> threading.Thread:
         """
         Khởi tạo và chạy một Producer Worker trên luồng nền.
+
+        Args:
+            process_id: Định danh worker producer.
+            items: Danh sách gói tin cần đẩy vào buffer.
+            delay_ms: Khoảng nghỉ giữa các bước gửi (ms).
+            timeout: Thời gian timeout khi ghi vào buffer.
+            on_complete: Callback kích hoạt khi hoàn thành toàn bộ danh sách items.
+
+        Returns:
+            threading.Thread: Luồng worker đang chạy nền.
         """
         pcb = self.register_process(process_id, ProcessRole.PRODUCER)
 
@@ -527,6 +599,17 @@ class IPCManager:
     ) -> threading.Thread:
         """
         Khởi tạo và chạy một Consumer Worker trên luồng nền.
+
+        Args:
+            process_id: Định danh worker consumer.
+            count: Số lượng phần tử cần lấy ra khỏi buffer.
+            delay_ms: Khoảng nghỉ giữa các bước nhận (ms).
+            timeout: Thời gian timeout khi đọc buffer.
+            on_item_received: Callback nhận dữ liệu mỗi phần tử lấy thành công.
+            on_complete: Callback kích hoạt khi đã lấy đủ số lượng count.
+
+        Returns:
+            threading.Thread: Luồng worker đang chạy nền.
         """
         pcb = self.register_process(process_id, ProcessRole.CONSUMER)
 
@@ -589,6 +672,9 @@ class IPCManager:
         - Vòng đời: trạng thái manager, cờ pause, shutdown, số tiến trình.
         - Trạng thái Core IPC Mechanism: buffers, pointers, slots, semaphores, queues.
         - Bảng tiến trình PCB.
+
+        Returns:
+            dict[str, Any]: Toàn bộ thông tin trạng thái hệ thống.
         """
         with self._state_lock:
             core_state = {}
@@ -608,13 +694,11 @@ class IPCManager:
                 "process_table": [p.to_dict() for p in self._processes.values()],
             }
 
-    # ------------------------------------------------------------------
-    # Context Manager Support
-    # ------------------------------------------------------------------
-
     def __enter__(self) -> IPCManager:
+        """Hỗ trợ Context Manager: with IPCManager(...) as mgr: (tự động start)."""
         self.start()
         return self
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
+        """Tự động dọn dẹp tài nguyên khi thoát context block."""
         self.cleanup()

@@ -60,7 +60,9 @@ class MessagePacket:
             "mechanism": self.mechanism,
             "timestamp": self.timestamp,
             "sequence": self.sequence,
-            "payload_size_bytes": getattr(self, "payload_size_bytes", len(self.message.encode("utf-8"))),
+            "payload_size_bytes": getattr(
+                self, "payload_size_bytes", len(self.message.encode("utf-8"))
+            ),
         }
 
     def __lt__(self, other: Any) -> bool:
@@ -233,13 +235,17 @@ class MessageQueue(IIPCMechanism):
             log_trace("ERROR_INVALID_PACKET", f"Process: {process_id}")
             return self._error_result("INVALID_PACKET", packet_error)
 
-        # Tầng Guard bảo vệ biên cực đại: không cho phép payload vượt quá MAX_PAYLOAD_CHARS (mặc định 100 ký tự, Kịch bản 7 Oracle)
+        # Tầng Guard bảo vệ biên cực đại: không cho phép payload vượt quá MAX_PAYLOAD_CHARS
+        # (mặc định 100 ký tự, Kịch bản 7 Oracle)
         if len(packet.message) > MAX_PAYLOAD_CHARS:
             return IPCResult(
                 status=IPCStatus.ERROR.value,
                 data=None,
                 success=False,
-                detail=f"Payload vượt quá giới hạn {MAX_PAYLOAD_CHARS} ký tự (độ dài: {len(packet.message)}). Bị chặn bởi tầng Guard.",
+                detail=(
+                    f"Payload vượt quá giới hạn {MAX_PAYLOAD_CHARS} ký tự "
+                    f"(độ dài: {len(packet.message)}). Bị chặn bởi tầng Guard."
+                ),
             )
 
         try:
@@ -248,7 +254,12 @@ class MessageQueue(IIPCMechanism):
             log_trace("ERROR_PRODUCE", f"Process: {process_id}")
             return self._error_result("PRODUCE_FAILED", f"Lỗi bất thường khi gửi gói tin: {error}")
 
-    def _run_produce(self, packet: MessagePacket, process_id: str, timeout: float | None) -> IPCResult:
+    def _run_produce(
+        self,
+        packet: MessagePacket,
+        process_id: str,
+        timeout: float | None,
+    ) -> IPCResult:
         """
         Thân xử lý của produce() sau khi đầu vào đã được kiểm tra hợp lệ.
         Body of produce() once the input has been validated.
@@ -286,7 +297,10 @@ class MessageQueue(IIPCMechanism):
                             return IPCResult(
                                 status=IPCStatus.TIMEOUT.value,
                                 success=False,
-                                detail=f"[PRODUCE_TIMEOUT] Quá thời gian chờ ghi ({timeout}s) do hàng đợi đầy.",
+                                detail=(
+                                    f"[PRODUCE_TIMEOUT] Quá thời gian chờ ghi "
+                                    f"({timeout}s) do hàng đợi đầy."
+                                ),
                             )
                         with self._state_lock:
                             self._blocked_producers[process_id] = start_time
@@ -311,8 +325,9 @@ class MessageQueue(IIPCMechanism):
             packet.sequence = self._seq_counter
             self._seq_counter += 1
             if self._is_priority:
-                # Tie-breaking (HDH-88): gói tin mới chỉ chen trước gói tin có priority THẤP HƠN hẳn,
-                # nên cùng priority thì gói tin vào trước luôn đứng trước (FIFO).
+                # Tie-breaking (HDH-88): gói tin mới chỉ chen trước gói tin
+                # có priority THẤP HƠN hẳn, nên cùng priority thì gói tin vào
+                # trước luôn đứng trước (FIFO).
                 index = len(self._queue)
                 for i, existing in enumerate(self._queue):
                     if packet < existing:
@@ -382,7 +397,10 @@ class MessageQueue(IIPCMechanism):
                         return IPCResult(
                             status=IPCStatus.BLOCKED.value,
                             success=False,
-                            detail="[QUEUE_UNDERFLOW] Hàng đợi tin nhắn rỗng, không có gói tin nào.",
+                            detail=(
+                                "[QUEUE_UNDERFLOW] Hàng đợi tin nhắn rỗng, "
+                                "không có gói tin nào."
+                            ),
                         )
                     if timeout is not None:
                         remaining = timeout - (time.time() - start_time)
@@ -391,7 +409,10 @@ class MessageQueue(IIPCMechanism):
                             return IPCResult(
                                 status=IPCStatus.TIMEOUT.value,
                                 success=False,
-                                detail=f"[CONSUME_TIMEOUT] Quá thời gian chờ đọc ({timeout}s) do hàng đợi rỗng.",
+                                detail=(
+                                    f"[CONSUME_TIMEOUT] Quá thời gian chờ đọc "
+                                    f"({timeout}s) do hàng đợi rỗng."
+                                ),
                             )
                         with self._state_lock:
                             self._blocked_consumers[process_id] = start_time
@@ -439,7 +460,10 @@ class MessageQueue(IIPCMechanism):
         try:
             current_queue = list(self._queue)
             with self._state_lock:
-                blocked = list(self._blocked_producers.keys()) + list(self._blocked_consumers.keys())
+                blocked = (
+                    list(self._blocked_producers.keys())
+                    + list(self._blocked_consumers.keys())
+                )
 
             # Chuẩn hóa buffer thành mảng cố định kích thước capacity (ô trống là None)
             buffer_snapshot: list[Any | None] = [None] * self._capacity
