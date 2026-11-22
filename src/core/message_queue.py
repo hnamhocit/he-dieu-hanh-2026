@@ -273,6 +273,7 @@ class MessageQueue(IIPCMechanism):
 
         if sim_error == "CHECKSUM":
             log_trace("FAULT_CHECKSUM", f"Process: {process_id}")
+            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="ERR_CHECKSUM_FAILED")
 
         start_time = time.time()
 

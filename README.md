@@ -56,7 +56,7 @@
 python src/main.py
 ```
 
-![Giao diện chính](docs/hdh32_main_window.png)
+![Giao diện chính](docs/giao_dien_chinh.png)
 
 Giao diện ứng dụng PyQt6 được thiết kế chuẩn mực theo Wireframe với 4 phân khu chức năng:
 1. **Nạp & Kiểm tra kịch bản CSV (CSV Input):** Nhấn **Chọn file** để nạp file từ `data/input/*.csv`. Nhấn **Kiểm tra** để đọc và xác thực dữ liệu ở luồng nền; bắt lỗi hiển thị mã chi tiết (`INVALID_DATA`, `FILE_READ_ERROR`, `INVALID_CSV`).
@@ -68,7 +68,7 @@ Giao diện ứng dụng PyQt6 được thiết kế chuẩn mực theo Wirefram
 
 ## 2. Hướng dẫn kiểm thử (Testing)
 
-Dự án cung cấp sẵn kịch bản chạy thử nghiệm Terminal độc lập và bộ test case tự động toàn diện (99 tests passed, 100% assertions thực tế):
+Dự án cung cấp sẵn kịch bản chạy thử nghiệm Terminal độc lập và bộ test case tự động toàn diện:
 
 ### 2.1. Chạy nhanh kịch bản mô phỏng Terminal (Không cần cài thư viện ngoài)
 - **Shared Memory Bounded Buffer:** Giả lập đồng thời 3 Producers và 2 Consumers tranh chấp vùng nhớ đệm chung, hiển thị Trace Log chi tiết và Báo cáo đối soát Oracle:
@@ -186,7 +186,7 @@ he-dieu-hanh-2026/
 │       ├── trace_execution.csv
 │       └── trace_log_boundary.csv
 │
-└── tests/                      # Bộ kiểm thử tự động (99 tests passed)
+└── tests/                      # Bộ kiểm thử tự động
     ├── console_shm_test.py     # Mô phỏng Console đa luồng & Trace đối soát Oracle
     ├── test_ipc_console.py     # Mô phỏng Console Message Queue Monitor states
     ├── test_shared_memory.py   # Unit test kiểm chứng Circular Buffer & Invariants
@@ -240,7 +240,7 @@ he-dieu-hanh-2026/
    - **Buffer Empty (Underflow):** Đọc dữ liệu khi bộ đệm rỗng $\rightarrow$ chuyển sang trạng thái `BLOCKED` tại Semaphore full.
    - **Chống Deadlock:** Tuân thủ phân cấp khóa nghiêm ngặt và cơ chế Rollback Semaphore khi tranh chấp Mutex.
    - **Chống Starvation:** Hàng đợi đánh thức công bằng FIFO (Fair Queuing).
-   - **Mô phỏng lỗi:** Bơm độ trễ (`DELAY`) và làm sai lệch mã kiểm tra (`CHECKSUM`).
+   - **Mô phỏng lỗi:** Bơm độ trễ (`DELAY`) và mô phỏng từ chối gói có mã kiểm tra sai (`CHECKSUM`, trả về `ERR_CHECKSUM_FAILED`).
 
 ---
 
@@ -286,7 +286,7 @@ Ghi vết vi sự kiện chính xác theo tầng nano giây phục vụ kiểm c
 
 ## 7. Tính đúng & Phương pháp Oracle (Verification)
 
-Để chứng minh tính đúng đắn của giải thuật, nhóm sử dụng **Mô hình Oracle tính tay và Hệ bất biến toán học** để so sánh `Expected` và `Actual` (toàn bộ 99 tests tự động đã đạt 100% assertions):
+Để chứng minh tính đúng đắn của giải thuật, nhóm sử dụng **Mô hình Oracle tính tay và Hệ bất biến toán học** để so sánh `Expected` và `Actual`:
 
 | Mã Test Case | Loại kịch bản | Mô tả điều kiện đầu vào | Kết quả kỳ vọng (Expected) | Kết quả thực tế (Actual) | Đánh giá |
 | :--- | :--- | :--- | :--- | :--- | :--- |

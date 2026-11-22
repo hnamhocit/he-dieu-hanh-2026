@@ -183,6 +183,10 @@ class SharedMemory(IIPCMechanism):
 
         # Xử lý mô phỏng độ trễ (Fault Injection - DELAY) trước khi vào đoạn găng
         sim_error, delay_sec = self._extract_error_and_delay(item)
+        if sim_error == "CHECKSUM":
+            log_trace("FAULT_CHECKSUM", f"Process: {process_id}")
+            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="ERR_CHECKSUM_FAILED")
+
         if sim_error == "DELAY" or delay_sec > 0:
             actual_delay = delay_sec if delay_sec > 0 else 0.05
             time.sleep(actual_delay)
@@ -277,16 +281,7 @@ class SharedMemory(IIPCMechanism):
 
             self._record_event(events, "WRITING", slot_index, process_id)
 
-            # Mô phỏng Fault Injector: CHECKSUM nếu được cấu hình
-            stored_item = item
-            if sim_error == "CHECKSUM":
-                log_trace("FAULT_CHECKSUM", f"Process: {process_id}")
-                if isinstance(stored_item, dict):
-                    stored_item = dict(stored_item)
-                    stored_item["checksum"] = "ERR_CHECKSUM_FAILED"
-                    stored_item["is_corrupted"] = True
-
-            self._buffer[slot_index] = stored_item
+            self._buffer[slot_index] = item
             log_trace("WRITE_SLOT", f"Slot: {slot_index}")
 
             self._in_ptr = (self._in_ptr + 1) % self._capacity

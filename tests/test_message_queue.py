@@ -322,11 +322,15 @@ class TestExceptionHandling(unittest.TestCase):
         _produce_named(mq, "A")
         self.assertEqual(_consume_all_names(mq), ["A"])
 
-    def test_simulate_error_kept_from_dict(self) -> None:
-        """simulate_error trong dict không bị mất khi đóng gói thành MessagePacket."""
+    def test_checksum_fault_rejects_dict_packet(self) -> None:
+        """Gói CHECKSUM từ dict bị từ chối trước khi vào hàng đợi."""
         mq = MessageQueue(capacity=2)
         result = mq.produce({"message": "m", "simulate_error": "checksum"}, timeout=0.0)
-        self.assertEqual(result.data.simulate_error, "CHECKSUM")
+        self.assertFalse(result.success)
+        self.assertEqual(result.status, IPCStatus.ERROR.value)
+        self.assertEqual(result.detail, "ERR_CHECKSUM_FAILED")
+        self.assertEqual(mq.count, 0)
+        self.assertTrue(mq.produce({"message": "valid"}, timeout=0).success)
 
     def test_resend_same_packet_object_keeps_order(self) -> None:
         """Gửi lại cùng một đối tượng gói tin khi nó còn trong hàng đợi không làm sai thứ tự tie-breaking."""

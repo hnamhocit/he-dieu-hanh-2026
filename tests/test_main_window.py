@@ -396,6 +396,35 @@ class TestMainWindow(unittest.TestCase):
         self.assertEqual(self.window.processed_steps_label.text(), "0")
         self.assertEqual(len(self.window.messages), 3)
 
+    def test_checksum_fault_does_not_deliver_packet_and_exports_error(self):
+        path = self.directory / "checksum.csv"
+        path.write_text(
+            "id,action,sender,receiver,message,simulate_error\n"
+            "1,PRODUCE,P1,C1,Corrupted,CHECKSUM\n"
+            "2,PRODUCE,P1,C1,Valid,NONE\n"
+            "3,CONSUME,C1,P1,,NONE\n"
+            "4,CONSUME,C1,P1,,NONE\n",
+            encoding="utf-8",
+        )
+        self.window.select_csv(path)
+        self.window.validate_csv()
+        self.wait_for_validation()
+        for mechanism in ("SHARED_MEMORY", "MESSAGE_QUEUE"):
+            with self.subTest(mechanism=mechanism):
+                combo = self.window.mechanism_combo
+                combo.setCurrentIndex(combo.findData(mechanism))
+                self.window._start()
+                self.wait_for_simulation()
+                exported = self.directory / f"{mechanism}.csv"
+                self.assertTrue(self.window.export_trace(exported))
+                with exported.open(encoding="utf-8-sig", newline="") as stream:
+                    rows = list(csv.DictReader(stream))
+                self.assertEqual(
+                    [row["Status"] for row in rows],
+                    ["ERROR", "SUCCESS", "SUCCESS", "BLOCKED"],
+                )
+                self.assertIn("ERR_CHECKSUM_FAILED", rows[0]["Detail"])
+
     def test_reset_while_locked_clears_transient_display_and_timer(self):
         self.load_sample()
         self.window.controller.animation_ms = 60
