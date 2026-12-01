@@ -1,10 +1,11 @@
 """Chụp GUI thật và vẽ chú thích bên cạnh, không thay đổi dữ liệu màn hình.
 
 Chạy bằng Python đã cài requirements.txt:
-  python docs/hdh111/capture_gui.py --source /path/to/source --output /tmp/hdh111
+  python docs/capture_gui.py --source /path/to/source --output /tmp/hdh111
 
 Source phải có HDH-110 (phiên bản gốc: b1ae0e6). Mặc định ghi ảnh, trace và
-manifest vào /tmp/hdh111; chỉ ghi đè ảnh bàn giao khi chỉ định --output.
+manifest vào /tmp/hdh111; chỉ ghi đè ảnh bàn giao khi chỉ định
+--output docs/hinh_anh để ảnh vào đúng thư mục tài liệu.
 Đây là kiểm tra Qt offscreen, không thao tác hộp thoại hệ điều hành thật.
 """
 
@@ -22,13 +23,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/hdh111-matplotlib")
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[2])
+parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parents[1])
 parser.add_argument("--output", type=Path, default=Path("/tmp/hdh111"))
 parser.add_argument("--source-ref", default="unspecified")
 args = parser.parse_args()
 source = args.source.resolve()
 output = args.output.resolve()
-inputs = Path(__file__).resolve().parent / "inputs"
 output.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(source))
 os.chdir(source)
@@ -133,7 +133,7 @@ try:
     load(Path("data/input/test_slots_edges.csv"))
     assert window.state == UIState.READY and len(window.messages) == 7
     observations["valid_csv"] = {"rows": len(window.messages), "start_enabled": window.start_button.isEnabled()}
-    snapshot("01_csv_ready.png", "Hình 4.2-1 · Nạp và kiểm tra kịch bản CSV", [
+    snapshot("hinh_4_2_1_nap_kich_ban_csv.png", "Hình 4.2-1 · Nạp và kiểm tra kịch bản CSV", [
         (window.file_path.parentWidget(), "Nạp kịch bản", "Chọn test_slots_edges.csv và nhấn Kiểm tra. File được xác thực trước khi cho chạy."),
         (window.file_feedback, "Kết quả xác thực", "CSV hợp lệ, 7 bước. Chỉ khi file hợp lệ thì nút Start mới được bật."),
         (window.mechanism_combo.parentWidget(), "Cấu hình mô phỏng", "Shared Memory, buffer 2 ô. Số Producer và Consumer được suy ra từ CSV."),
@@ -157,7 +157,7 @@ try:
     assert window.start_button.text() == "Tiếp tục"
     observations["pause"] = {"state": window.state.value, "slot_0": window.buffer_slots.slot_state(0),
                              "resume_button": window.start_button.text()}
-    snapshot("02_pause_writing.png", "Hình 4.2-2 · Tạm dừng để quan sát thao tác ghi", [
+    snapshot("hinh_4_2_2_tam_dung_thao_tac_ghi.png", "Hình 4.2-2 · Tạm dừng để quan sát thao tác ghi", [
         (window.buffer_slots, "Frame đang ghi", "Ô 0 hiện màu tím WRITING. Đây là frame được phát lại từ sự kiện Core."),
         (window.sync_state_label, "Biến đồng bộ", "Giá trị là snapshot tại frame. Animation không giữ mutex thật trong thời gian hiển thị."),
         (window.start_button, "Tiếp tục phiên", "Pause giữ frame hiện tại. Nhấn Tiếp tục để phát tiếp; không bắt đầu lại CSV."),
@@ -188,7 +188,7 @@ try:
                                      "full": state["full"], "in_ptr": state["in_ptr"], "out_ptr": state["out_ptr"],
                                      "exported_rows": len(exported) - 1, "export_matches_table": True,
                                      "steps": steps}
-    snapshot("03_shared_memory_results.png", "Hình 4.2-3 · Đầy, rỗng và quay vòng buffer", [
+    snapshot("hinh_4_2_3_shared_memory_day_rong_quay_vong.png", "Hình 4.2-3 · Đầy, rỗng và quay vòng buffer", [
         (window.buffer_slots, "Quay vòng về ô 0", "Sau bước 7, ô 0 chứa Wrap around; ô 1 rỗng. IN = 1 và OUT = 0."),
         (window.sync_state_label, "Đối chiếu trạng thái", "Empty = 1, Full = 1, tổng bằng capacity = 2. Buffer còn đúng một thông điệp."),
         (window.trace_table, "Đọc kết quả từng bước", "Bước 3 BLOCKED do đầy; bước 6 BLOCKED do rỗng. Các bước còn lại SUCCESS; không tự retry bước bị chặn."),
@@ -203,13 +203,13 @@ try:
     assert window.state == UIState.SELECTED and not window.start_button.isEnabled()
     assert "INVALID_DATA" in window.file_feedback.text() and window.messages == []
     observations["invalid_csv"] = {"feedback": window.file_feedback.text(), "start_enabled": False, "messages": 0}
-    snapshot("04_invalid_csv.png", "Hình 4.2-4 · Từ chối dữ liệu đầu vào không hợp lệ", [
+    snapshot("hinh_4_2_4_tu_choi_csv_khong_hop_le.png", "Hình 4.2-4 · Từ chối dữ liệu đầu vào không hợp lệ", [
         (window.file_name_label.parentWidget(), "File không hợp lệ", "invalid_format.csv dùng header không khớp hợp đồng CSV hiện tại."),
         (window.file_feedback, "Thông báo có nguyên nhân", "GUI hiện INVALID_DATA và chi tiết thiếu cột. Không nạp dữ liệu dở vào mô phỏng."),
         (window.start_button, "Chặn chạy dữ liệu lỗi", "Start bị vô hiệu hóa. Người dùng vẫn có thể Chọn file khác rồi Kiểm tra lại."),
     ])
 
-    load(inputs / "priority_demo.csv")
+    load(Path("data/input/priority_demo.csv"))
     assert window.state == UIState.READY
     window.mechanism_combo.setCurrentIndex(2)
     assert window.priority_checkbox.isEnabled()
@@ -230,7 +230,7 @@ try:
     assert all(row[6] == "SUCCESS" for row in trace_rows())
     assert window.export_trace(output / "message_queue_trace.csv")
     observations["priority_queue"] = {"received_packet_ids": received_ids, "statuses": [row[6] for row in trace_rows()]}
-    snapshot("05_priority_queue.png", "Hình 4.2-5 · Kiểm tra Message Queue ưu tiên", [
+    snapshot("hinh_4_2_5_message_queue_uu_tien.png", "Hình 4.2-5 · Kiểm tra Message Queue ưu tiên", [
         (window.priority_checkbox, "Bật hàng đợi ưu tiên", "Chọn Message Queue rồi bật Priority Queue. Buffer có 2 ô."),
         (window.sync_state_label, "Trạng thái kết thúc", "Queue: Priority. Cả hai thông điệp đã được nhận, Full = 0, Empty = 2."),
         (window.trace_table, "Đối chiếu thứ tự nhận", "Tin #2 có priority 5 được nhận trước tin #1 có priority 1 dù gửi sau. Cả 4 bước SUCCESS."),
@@ -255,7 +255,7 @@ try:
     observations["benchmark"] = {"configuration": {"message_count": 1000, "capacity": 16, "repeats": 3},
                                  "completed_runs": len(benchmark), "results": benchmark,
                                  "throughput_series": 2, "latency_series": 2}
-    snapshot("06_benchmark.png", "Hình 4.2-6 · Đo và đọc kết quả benchmark", [
+    snapshot("hinh_4_2_6_benchmark.png", "Hình 4.2-6 · Đo và đọc kết quả benchmark", [
         (tab.mechanism_combo.parentWidget(), "Cấu hình phép đo", "So sánh cả hai cơ chế: 1.000 tin/lần, buffer 16 ô, lặp 3 lần. Không cần CSV."),
         (tab.metric_labels[0].parentWidget(), "Thông lượng", "Số tin nhận thành công mỗi giây (msg/s). Thẻ thể hiện lần đo mới nhất, kèm cơ chế và số lần chạy."),
         (tab.metric_labels[1].parentWidget(), "Độ trễ", "Thời gian từ trước gửi đến sau nhận (ms), bao gồm chờ buffer. Không so trực tiếp với latency từng thao tác của tab mô phỏng."),

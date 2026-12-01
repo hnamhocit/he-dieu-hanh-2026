@@ -114,7 +114,7 @@ id,action,sender,receiver,message,delay_ms,priority
 5,PRODUCE,Process_B,Process_C,"Queue message priority 1",20,1
 ```
 
-**D.2. File trace xuất ra. **Trích file trace do GUI xuất khi chạy Shared Memory với bộ đệm 2 ô (`docs/hdh111/evidence/shared_memory_trace.csv`). Cột chi tiết được rút gọn, chỉ giữ giá trị các biến đồng bộ sau mỗi bước.
+**D.2. File trace xuất ra. **Trích file trace do GUI xuất khi chạy Shared Memory với bộ đệm 2 ô (`docs/hinh_anh/bang_chung/trace_shared_memory.csv`). Cột chi tiết được rút gọn, chỉ giữ giá trị các biến đồng bộ sau mỗi bước.
 
 | Bước | Tiến trình | Thao tác | Trạng thái | Độ trễ (ms) | Trạng thái đồng bộ |
 | :---: | :---: | --- | --- | :---: | --- |

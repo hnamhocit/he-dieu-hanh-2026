@@ -56,7 +56,7 @@
 python src/main.py
 ```
 
-![Giao diện chính](docs/giao_dien_chinh.png)
+![Giao diện chính](docs/hinh_anh/giao_dien_chinh.png)
 
 Giao diện ứng dụng PyQt6 được thiết kế chuẩn mực theo Wireframe với 4 phân khu chức năng:
 1. **Nạp & Kiểm tra kịch bản CSV (CSV Input):** Nhấn **Chọn file** để nạp file từ `data/input/*.csv`. Nhấn **Kiểm tra** để đọc và xác thực dữ liệu ở luồng nền; bắt lỗi hiển thị mã chi tiết (`INVALID_DATA`, `FILE_READ_ERROR`, `INVALID_CSV`).
@@ -169,19 +169,35 @@ he-dieu-hanh-2026/
 │
 ├── docs/                       # Tài liệu đặc tả kỹ thuật, thuật toán & báo cáo
 │   ├── tong_quan_de_tai.md     # Phần 1: Tổng quan đề tài mô phỏng IPC (HDH-85)
-│   ├── shared_memory_spec.md   # Đặc tả kỹ thuật, thuật toán, State Diagram & Invariants (HDH-10, HDH-87)
-│   ├── message_queue_spec.md   # Đặc tả kỹ thuật Message Queue & Monitor (HDH-14, HDH-22)
-│   ├── message_queue_algorithm.md # Báo cáo phân tích thuật toán Priority Queue & Tie-breaking
-│   ├── oracle_tinh_tay.md      # Bảng tính tay Oracle cho 8 kịch bản kiểm thử (HDH-33, HDH-92)
+│   ├── muc_3_1_kien_truc_ipc_manager_va_shared_memory.md # Mục 3.1: Kiến trúc tổng thể, IPC Manager & Shared Memory (HDH-94)
+│   ├── message_queue_algorithm.md # Mục 3.2: Đặc tả & thuật toán Message Queue (FIFO/Priority, Monitor, pseudocode, chi phí) (HDH-14/22/27/89)
+│   ├── muc_3_3_thiet_ke_gui_va_csv_parser.md # Mục 3.3: Thiết kế GUI & CSV parser
+│   ├── muc_3_4_giao_thuc_trace_va_tiem_loi.md # Mục 3.4: Trace Protocol & Fault Injector
+│   ├── oracle_tinh_tay.md      # Bảng tính tay Oracle cho các kịch bản kiểm thử (HDH-33, HDH-92)
 │   ├── test_plan.md            # Kế hoạch kiểm thử chi tiết (HDH-19)
-│   └── checklist_cham_diem.md  # Tiêu chí chấm điểm bám sát đề cương
+│   ├── muc_4_huong_dan_va_kiem_thu_gui.md # Mục 4.2–4.3: Kiểm thử GUI & hướng dẫn tương tác (HDH-111)
+│   ├── Muc_4_1_Bao_cao_Kiem_chung_sai_khac.md # Mục 4.1: Báo cáo kiểm chứng sai khác Expected vs Actual
+│   ├── muc_5_3_5_4_shm_vs_mq.md # Mục 5.3–5.4: So sánh Shared Memory vs Message Queue
+│   ├── muc_6_quan_ly_nhom_va_dong_gop.md # Mục 6: Quản lý nhóm & Contribution Statement
+│   ├── muc_7_ket_luan_nguon_va_phu_luc.md # Mục 7: Kết luận, nguồn tham khảo, phụ lục
+│   ├── mock_defense_cau_hoi.md # Bộ câu hỏi - đáp ôn bảo vệ đồ án
+│   ├── nhap_kich_ban_demo_tiem_loi_va_trace.md # Kịch bản demo bơm lỗi & trace
+│   ├── checklist_cham_diem.md  # Tiêu chí chấm điểm bám sát đề cương
+│   ├── HUONG_DAN_SU_DUNG_AI.md # Quy tắc sử dụng AI của nhóm
+│   ├── capture_gui.py          # Công cụ chụp GUI offscreen + chú thích số (HDH-111)
+│   └── hinh_anh/               # Toàn bộ hình ảnh, wireframe và bằng chứng kiểm thử
+│       ├── giao_dien_chinh.png
+│       ├── wireframe_giao_dien_ipc.drawio
+│       ├── hinh_4_2_1_nap_kich_ban_csv.png ... hinh_4_2_6_benchmark.png
+│       └── bang_chung/         # trace CSV, benchmark CSV, pytest.txt, observations.json
 │
 ├── data/
 │   ├── input/                  # File dữ liệu kịch bản đầu vào (.csv)
 │   │   ├── sample_messages.csv
 │   │   ├── sample_config.csv
 │   │   ├── test_slots.csv
-│   │   └── test_slots_edges.csv
+│   │   ├── test_slots_edges.csv
+│   │   └── priority_demo.csv   # Kịch bản Message Queue ưu tiên (dùng cho Hình 4.2-5)
 │   └── output/                 # File log trace chi tiết (.csv) được sinh ra khi chạy
 │       ├── trace_execution.csv
 │       └── trace_log_boundary.csv
@@ -312,7 +328,7 @@ Ghi vết vi sự kiện chính xác theo tầng nano giây phục vụ kiểm c
 
 ## 9. Quy trình làm việc nhóm (Workflow)
 
-Thành viên dự án tuân thủ nghiêm ngặt quy trình Git & Jira được quy định tại **[MEMBER_WORKFLOW.md](file:///home/hnamhocit/Workspace/learning/he-dieu-hanh-2026/MEMBER_WORKFLOW.md)**:
+Thành viên dự án tuân thủ nghiêm ngặt quy trình Git & Jira được quy định tại **[MEMBER_WORKFLOW.md](MEMBER_WORKFLOW.md)**:
 
 - **1 Jira Task = 1 Feature Branch = 1 Pull Request**.
 - Nhánh cơ sở: luôn xuất phát từ `develop`.

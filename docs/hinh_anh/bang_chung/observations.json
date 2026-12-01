@@ -14,12 +14,12 @@
   },
   "method": "Qt offscreen, QTest button clicks; file paths supplied at dialog return boundary; no mock Core results",
   "images": [
-    "01_csv_ready.png",
-    "02_pause_writing.png",
-    "03_shared_memory_results.png",
-    "04_invalid_csv.png",
-    "05_priority_queue.png",
-    "06_benchmark.png"
+    "hinh_4_2_1_nap_kich_ban_csv.png",
+    "hinh_4_2_2_tam_dung_thao_tac_ghi.png",
+    "hinh_4_2_3_shared_memory_day_rong_quay_vong.png",
+    "hinh_4_2_4_tu_choi_csv_khong_hop_le.png",
+    "hinh_4_2_5_message_queue_uu_tien.png",
+    "hinh_4_2_6_benchmark.png"
   ],
   "observations": {
     "initial": {

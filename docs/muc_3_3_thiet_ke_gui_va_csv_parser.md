@@ -33,7 +33,7 @@ flowchart TB
 
 Vùng CSV hiển thị đường dẫn, tên, kích thước, số dòng và kết quả kiểm tra. Vùng cấu hình cho phép chọn Shared Memory hoặc Message Queue, dung lượng 1–1024 ô và chế độ ưu tiên khi dùng Message Queue. Số Producer và Consumer được đếm từ CSV; các ô số lượng này không chỉnh trực tiếp.
 
-Các nút Start, Pause, Tiếp tục và Reset điều khiển phiên chạy. Pipe hiện bị vô hiệu hóa vì chưa có bộ chạy hỗ trợ; giao diện hiện chưa có nút Step riêng. Wireframe chi tiết được lưu trong [docs/wireframe_giao_dien_ipc.drawio](wireframe_giao_dien_ipc.drawio).
+Các nút Start, Pause, Tiếp tục và Reset điều khiển phiên chạy. Pipe hiện bị vô hiệu hóa vì chưa có bộ chạy hỗ trợ; giao diện hiện chưa có nút Step riêng. Wireframe chi tiết được lưu trong [docs/hinh_anh/wireframe_giao_dien_ipc.drawio](hinh_anh/wireframe_giao_dien_ipc.drawio).
 
 ## 3.3.2 Trạng thái bộ nhớ và nhật ký thời gian thực
 
@@ -190,6 +190,6 @@ Bộ chạy thực hiện tuần tự theo CSV, sử dụng đối tượng và 
 
 [tests/test_csv_parser.py](../tests/test_csv_parser.py), [tests/test_main_window.py](../tests/test_main_window.py), [tests/test_simulation_controller.py](../tests/test_simulation_controller.py): kiểm thử hành vi.
 
-[docs/wireframe_giao_dien_ipc.drawio](wireframe_giao_dien_ipc.drawio): wireframe chi tiết.
+[docs/hinh_anh/wireframe_giao_dien_ipc.drawio](hinh_anh/wireframe_giao_dien_ipc.drawio): wireframe chi tiết.
 
 Mốc mã nguồn: develop f0f3776; thiết kế GUI bổ sung HDH-97 tại dcdd32d.
