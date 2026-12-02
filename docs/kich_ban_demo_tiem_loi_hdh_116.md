@@ -1,4 +1,4 @@
-# 🎬 Kịch Bản Video Demo: Kiểm Thử Lỗi (Fault Injection) & Đối Soát Trace Log
+# Kịch bản video demo: Tiêm lỗi và đối chiếu trace — HDH-116
 
 > **Môn học:** Hệ điều hành  
 > **Đề tài:** Mô Phỏng & Hiện Thực Trao Đổi Dữ Liệu Giữa Process (IPC)  
@@ -14,7 +14,7 @@
    - Tầng **Core IPC** kiểm tra hợp lệ ngay tại cổng vào (`Guard`), trả về `IPCResult(status='ERROR')` hoặc `IPCResult(status='BLOCKED')`, thực hiện **Rollback Semaphore** (khi tranh chấp mutex ở chế độ worker) và giải phóng `Mutex` đúng thứ tự qua `try...finally` để chống `Deadlock`.
 3. **Truy vết & Đối soát 2 tầng Log (GUI Trace CSV & Core Trace Log):**
    - **Tầng GUI:** Bảng Trace Log hiển thị trực quan và xuất ra **file CSV 9 cột theo từng bước (step)** (`timestamp`, `step_id`, `process`, `action`, `mechanism`, `status`, `latency_ms`, `detail` và trạng thái bộ đệm).
-   - **Tầng Core:** Hàm `log_trace()` tự động ghi ngầm các vi sự kiện với dấu thời gian nano giây (`time.perf_counter_ns()`) ra file **`data/output/trace_execution.csv`** (3 cột: `timestamp_ns`, `event_name`, `details`), phục vụ đối chiếu với mô hình **Oracle tính tay** (`docs/oracle_tinh_tay.md`) và đảm bảo bất biến: $\text{Empty} + \text{Full} = \text{Capacity}$.
+   - **Tầng Core:** Hàm `log_trace()` tự động ghi các vi sự kiện với dấu thời gian nano giây (`time.perf_counter_ns()`) ra file **`data/output/trace_execution.csv`** (3 cột: `timestamp_ns`, `event_name`, `details`). Đối chiếu kết quả với bảng expected/actual và phạm vi kiểm chứng trong **`docs/bao_cao_ipc.md`, Mục 4.1**; không suy ra tính đúng đắn chỉ từ trace.
 
 ---
 
@@ -71,9 +71,9 @@ id,action,sender,receiver,message,delay_ms,priority,simulate_error
   1. Chỉ vào **Bảng nhật ký sự kiện (Trace Log)** ngay trên giao diện GUI, highlight các bước đã chạy (bao gồm bước `BLOCKED` và các bước bị chặn lỗi `ERROR`).
   2. Nhấn nút **Xuất Trace CSV** trên giao diện GUI để lưu **file báo cáo 9 cột theo từng bước (step)**, sau đó mở file xuất ra để kiểm tra các thông số (`timestamp`, `step_id`, `process`, `action`, `mechanism`, `status`, `latency_ms`, `detail` kèm trạng thái `Mutex`, `Empty`, `Full`).
   3. Mở tiếp file **`data/output/trace_execution.csv`** trong VS Code — giải thích rõ đây là **file log do tầng Core tự động ghi ngầm** với 3 cột chuẩn (`timestamp_ns`, `event_name`, `details`), zoom vào các vi sự kiện mức nano giây (`WAIT_EMPTY`, `FAULT_CHECKSUM`, `LOCK_ACQUIRE`, `LOCK_RELEASE`).
-  4. Mở song song **`docs/oracle_tinh_tay.md`** (hoặc chạy lệnh `python3 tests/test_boundary.py` trên Terminal) để đối chiếu kết quả thực tế với mô hình Oracle.
+  4. Mở **`docs/bao_cao_ipc.md`, Mục 4.1** (hoặc chạy lệnh `python3 tests/test_boundary.py` trên Terminal) để đối chiếu expected/actual với kết quả thực tế.
 * **Lời thoại thuyết minh (Voice-over):**
-  > "Để phục vụ việc kiểm chứng và đối soát đa tầng, hệ thống cung cấp song song hai nguồn dữ liệu truy vết tách biệt. Thứ nhất, từ giao diện GUI, người dùng có thể xuất trực tiếp bảng Trace CSV gồm 9 cột chi tiết theo từng bước thực thi, ghi rõ trạng thái `BLOCKED`, `ERROR`, độ trễ thực thi và trạng thái các biến đồng bộ `Mutex`, `Empty`, `Full`. Thứ hai, ở tầng bên dưới, Core IPC tự động ghi ngầm toàn bộ vi sự kiện theo thời gian thực ở độ phân giải nano giây vào file `data/output/trace_execution.csv` thông qua `time.perf_counter_ns()` và khóa `_trace_file_lock` với 3 trường `timestamp_ns`, `event_name` và `details`. Nguồn dữ liệu chính xác theo thứ tự thời gian này cho phép nhóm đối soát trực tiếp với mô hình Oracle tính tay trong `docs/oracle_tinh_tay.md` và bộ test case tự động, chứng minh hệ bất biến `Empty + Full = Capacity` luôn được bảo toàn 100%."
+  > "Để phục vụ kiểm chứng, giao diện có trace theo từng bước và Core có log sự kiện riêng. Hai log này giúp lần theo hoạt động, còn expected/actual và test là căn cứ đánh giá kết quả. Báo cáo Mục 4 nêu rõ các ca đã kiểm chứng và các giới hạn chưa được xác nhận; không kết luận rằng mọi trường hợp đều được bảo đảm chỉ từ trace."
 
 ---
 

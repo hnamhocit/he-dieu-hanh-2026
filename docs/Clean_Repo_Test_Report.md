@@ -25,14 +25,14 @@
   * **Cấu hình chạy:** Cơ chế Shared Memory, dung lượng Buffer 5 ô, tự động nhận diện 2 Producer và 2 Consumer từ file CSV.
   * **Kết quả vận hành:** Hoàn thành 7/7 bước xử lý (0 lỗi/bị chặn), thông lượng đạt 0.51 msg/s, độ trễ (Latency) được ghi nhận chính xác trên từng bước trong Trace Log (1.140 ms cho tác vụ PRODUCE, 5.402 ms cho tác vụ CONSUME), biểu đồ sử dụng Buffer và trạng thái các ô nhớ cập nhật trực quan, mượt mà.
 
-![Giao diện khởi động ứng dụng](Screenshot_86.png)
+![Giao diện khởi động ứng dụng](hinh_anh/giao_dien_khoi_dong.png)
 
-![Kết quả chạy mô phỏng CSV](Screenshot_87.png)
+![Kết quả chạy mô phỏng CSV](hinh_anh/ket_qua_mo_phong_csv.png)
 
-![Kết quả chạy Pytest và Code Coverage](Screenshot_89.png)
+![Kết quả chạy Pytest và Code Coverage](hinh_anh/ket_qua_pytest_coverage.png)
 
 ## 4. Kết quả kiểm thử bản đóng gói thực thi (Standalone `.exe` Test)
 * **Tệp thực thi kiểm thử:** `dist/OS_IPC_09.exe` (đóng gói bằng PyInstaller `--onefile --windowed`).
 * **Kết quả vận hành (ảnh thứ tư):** Khởi chạy trực tiếp tệp thực thi `.exe` độc lập trên Windows. Ứng dụng mở giao diện đầy đủ, nạp dữ liệu CSV và hoàn tất toàn bộ các bước mô phỏng mượt mà, không phát sinh lỗi thiếu thư viện động (DLL) hay tài nguyên giao diện.
 
-![Kết quả chạy trực tiếp file thực thi .exe](Screenshot_exe.png)
+![Kết quả chạy trực tiếp file thực thi .exe](hinh_anh/ket_qua_chay_ban_exe_windows.png)

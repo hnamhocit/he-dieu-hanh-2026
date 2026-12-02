@@ -168,28 +168,21 @@ he-dieu-hanh-2026/
 │   └── main.py                 # Điểm khởi chạy ứng dụng GUI (Entrypoint)
 │
 ├── docs/                       # Tài liệu đặc tả kỹ thuật, thuật toán & báo cáo
-│   ├── tong_quan_de_tai.md     # Phần 1: Tổng quan đề tài mô phỏng IPC (HDH-85)
-│   ├── muc_3_1_kien_truc_ipc_manager_va_shared_memory.md # Mục 3.1: Kiến trúc tổng thể, IPC Manager & Shared Memory (HDH-94)
-│   ├── message_queue_algorithm.md # Mục 3.2: Đặc tả & thuật toán Message Queue (FIFO/Priority, Monitor, pseudocode, chi phí) (HDH-14/22/27/89)
-│   ├── muc_3_3_thiet_ke_gui_va_csv_parser.md # Mục 3.3: Thiết kế GUI & CSV parser
-│   ├── muc_3_4_giao_thuc_trace_va_tiem_loi.md # Mục 3.4: Trace Protocol & Fault Injector
-│   ├── oracle_tinh_tay.md      # Bảng tính tay Oracle cho các kịch bản kiểm thử (HDH-33, HDH-92)
-│   ├── test_plan.md            # Kế hoạch kiểm thử chi tiết (HDH-19)
-│   ├── muc_4_huong_dan_va_kiem_thu_gui.md # Mục 4.2–4.3: Kiểm thử GUI & hướng dẫn tương tác (HDH-111)
-│   ├── Muc_4_1_Bao_cao_Kiem_chung_sai_khac.md # Mục 4.1: Báo cáo kiểm chứng sai khác Expected vs Actual
-│   ├── muc_5_3_5_4_shm_vs_mq.md # Mục 5.3–5.4: So sánh Shared Memory vs Message Queue
-│   ├── muc_6_quan_ly_nhom_va_dong_gop.md # Mục 6: Quản lý nhóm & Contribution Statement
-│   ├── muc_7_ket_luan_nguon_va_phu_luc.md # Mục 7: Kết luận, nguồn tham khảo, phụ lục
-│   ├── mock_defense_cau_hoi.md # Bộ câu hỏi - đáp ôn bảo vệ đồ án
-│   ├── nhap_kich_ban_demo_tiem_loi_va_trace.md # Kịch bản demo bơm lỗi & trace
-│   ├── checklist_cham_diem.md  # Tiêu chí chấm điểm bám sát đề cương
-│   ├── HUONG_DAN_SU_DUNG_AI.md # Quy tắc sử dụng AI của nhóm
-│   ├── capture_gui.py          # Công cụ chụp GUI offscreen + chú thích số (HDH-111)
-│   └── hinh_anh/               # Toàn bộ hình ảnh, wireframe và bằng chứng kiểm thử
+│   ├── bao_cao_ipc.md          # Bản nguồn có thể chỉnh sửa
+│   ├── bao_cao_ipc.pdf         # Báo cáo hoàn chỉnh để đọc/nộp
+│   ├── Clean_Repo_Test_Report.md # Bằng chứng kiểm thử tại commit đã ghi trong báo cáo
+│   ├── kich_ban_demo_tiem_loi_hdh_116.md # Kịch bản video demo tiêm lỗi và trace
+│   ├── cau_hoi_van_dap_hdh_122.md # Bộ câu hỏi ôn bảo vệ đồ án
+│   ├── shared_memory_spec.md   # Đặc tả tham khảo Shared Memory
+│   ├── test_plan.md            # Kế hoạch kiểm thử
+│   └── hinh_anh/               # Ảnh giao diện, wireframe và bằng chứng trực quan
 │       ├── giao_dien_chinh.png
+│       ├── giao_dien_khoi_dong.png
+│       ├── ket_qua_mo_phong_csv.png
+│       ├── ket_qua_pytest_coverage.png
+│       ├── ket_qua_chay_ban_exe_windows.png
 │       ├── wireframe_giao_dien_ipc.drawio
-│       ├── hinh_4_2_1_nap_kich_ban_csv.png ... hinh_4_2_6_benchmark.png
-│       └── bang_chung/         # trace CSV, benchmark CSV, pytest.txt, observations.json
+│       └── hinh_4_2_1_nap_kich_ban_csv.png ... hinh_4_2_6_benchmark.png
 │
 ├── data/
 │   ├── input/                  # File dữ liệu kịch bản đầu vào (.csv)

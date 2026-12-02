@@ -1,4 +1,4 @@
-# Câu hỏi vấn đáp nội bộ (Mock Defense) – HDH-122
+# Câu hỏi vấn đáp ôn bảo vệ — HDH-122
 
 ## 1. Race condition
 1. Race condition là gì? Cho một ví dụ cụ thể trong dự án.
