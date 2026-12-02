@@ -65,7 +65,7 @@ id,action,sender,receiver,message,delay_ms,priority,simulate_error
 
 ---
 
-### Phân cảnh 3: Trace Logger ghi nhận & Xuất dữ liệu đối soát Oracle
+### Phân cảnh 3: Trace Logger và đối chiếu kết quả
 * **Thời lượng:** `01:25 – 02:00`
 * **Thao tác thực hiện trên màn hình:**
   1. Chỉ vào **Bảng nhật ký sự kiện (Trace Log)** ngay trên giao diện GUI, highlight các bước đã chạy (bao gồm bước `BLOCKED` và các bước bị chặn lỗi `ERROR`).

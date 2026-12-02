@@ -313,11 +313,11 @@ Thực nghiệm nhỏ hiện tại có thể bị ảnh hưởng bởi Python, G
 
 | Tuần | Trọng tâm |
 | :---: | --- |
-| 1 | Tạo repository, quy trình Git; đặc tả Shared Memory/Message Queue; interface; wireframe, schema CSV, Test Plan và Oracle. |
+| 1 | Tạo repository, quy trình Git; đặc tả Shared Memory/Message Queue; interface; wireframe, schema CSV và Test Plan. |
 | 2 | Trace logger, fault injection, thuật toán Shared Memory, parser và test biên. |
 | 3 | Priority/tie-breaking, IPC Manager, Message Queue, GUI widgets, metrics và integration test. |
 | 4 | Hoàn thiện thiết kế báo cáo, bắt đầu benchmark. |
-| 5 | Stress test, benchmark, đối soát Oracle, tab Benchmark và GUI evidence. |
+| 5 | Stress test, benchmark, đối chiếu expected/actual, tab Benchmark và bằng chứng GUI. |
 | 6 | Rà soát source, clean-repo test, đóng gói, demo, tổng duyệt và ghép báo cáo. |
 | 7 | Kế hoạch: rà soát báo cáo, liên kết demo và chuẩn bị nộp. |
 | 8 | Kế hoạch: ôn tập và bảo vệ. |
@@ -332,7 +332,7 @@ Tiến độ và commit được tổng hợp theo tài liệu phân công trong
 | Lê Hải Đăng · 075207009780 | GUI PyQt6, CSV Parser, wireframe, nối GUI/Core, tab Benchmark, hướng dẫn và ảnh kiểm thử GUI. |
 | Lương Hoài Sơn · 075207018633 | Message Queue, FIFO/Priority, timeout, tie-breaking, xử lý lỗi và stress benchmark MQ. |
 | Đỗ Tường Minh · 001207064067 | Trace logger, Fault Injector, metrics, công cụ biểu đồ, kiểm thử repo sạch và demo lỗi. |
-| Huỳnh Thị Khánh Ly · 075307015477 | Test Plan, dữ liệu, Oracle, test biên/tích hợp, đối chiếu Expected/Actual và đóng gói kiểm thử. |
+| Huỳnh Thị Khánh Ly · 075307015477 | Test Plan, dữ liệu, test biên/tích hợp, đối chiếu Expected/Actual và đóng gói kiểm thử. |
 
 Theo quy trình nhóm, công việc dùng Jira và GitHub, phát triển trên nhánh tính năng và review qua pull request. Các liên kết commit/PR được lưu trong lịch sử repository; báo cáo này giữ vai trò bản hợp nhất cho giảng viên, còn log Jira/GitHub là nguồn đối chiếu đóng góp.
 
