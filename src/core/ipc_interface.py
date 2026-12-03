@@ -5,6 +5,8 @@ Task: HDH-22 - Thiết kế kiến trúc trừu tượng cho Core IPC.
 Python version: 3.10+
 """
 
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
@@ -23,7 +25,7 @@ class IPCStatus(str, Enum):
 class IPCResult:
     """
     Đối tượng chuẩn hóa kết quả trả về từ các hàm `produce` và `consume`.
-    
+
     Được thiết kế linh hoạt cho cả GUI và Worker Thread:
     - Thuộc tính trực tiếp: result.status, result.data, result.success, result.detail
     - So sánh nhanh với chuỗi: `result == "BLOCKED"`, `result == "SUCCESS"`
@@ -86,7 +88,7 @@ class IIPCMechanism(ABC):
     """
     Abstract Class định nghĩa giao diện chuẩn cho tất cả các cơ chế IPC
     (Shared Memory, Pipe, Message Queue).
-    
+
     Đảm bảo:
     - Tách biệt hoàn toàn tầng thuật toán cốt lõi khỏi GUI (Decoupled Core).
     - Không làm treo luồng chính (Non-blocking / Thread-safe).
@@ -123,8 +125,8 @@ class IIPCMechanism(ABC):
         Args:
             item: Dữ liệu cần đẩy vào bộ đệm.
             process_id: Định danh tiến trình/luồng gọi produce (mặc định: "Producer").
-            timeout: 
-                - 0.0: Non-blocking (dành cho GUI ticker/step-by-step). Nếu buffer đầy, 
+            timeout:
+                - 0.0: Non-blocking (dành cho GUI ticker/step-by-step). Nếu buffer đầy,
                        trả về ngay cờ "BLOCKED" mà không đóng băng luồng.
                 - > 0.0: Chờ tối đa `timeout` giây rồi trả về "BLOCKED" nếu hết giờ.
                 - None: Chờ vô hạn (blocking truyền thống cho luồng nền/worker).

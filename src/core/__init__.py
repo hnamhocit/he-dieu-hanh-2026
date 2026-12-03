@@ -1,6 +1,8 @@
 """
 Core IPC Module.
-Cung cấp các cơ chế Inter-Process Communication chuẩn hóa kế thừa IIPCMechanism.
+
+Cung cấp các cơ chế Inter-Process Communication chuẩn hóa kế thừa IIPCMechanism
+bao gồm Shared Memory, Message Queue cùng bộ điều phối IPCManager và FaultInjector.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ _last_timestamp_ns = 0
 
 
 def init_trace_logger() -> None:
+    """Khởi tạo tập tin CSV lưu nhật ký thực thi (Trace Log) nếu chưa tồn tại."""
     global _last_timestamp_ns
     try:
         os.makedirs(os.path.dirname(TRACE_FILE_PATH), exist_ok=True)
@@ -27,6 +30,13 @@ def init_trace_logger() -> None:
 
 
 def log_trace(event_name: str, details: str = "") -> None:
+    """
+    Ghi nhận một sự kiện vào file CSV Trace Log với timestamp nano-giây đơn điệu tăng.
+
+    Args:
+        event_name: Tên sự kiện (ví dụ: 'ENQUEUE', 'LOCK_ACQUIRE', 'WAIT_FULL').
+        details: Chi tiết sự kiện hoặc tham số tiến trình.
+    """
     global _last_timestamp_ns
     safe_details = f'"{details}"' if ',' in str(details) else str(details)
     try:
@@ -49,11 +59,11 @@ def log_trace(event_name: str, details: str = "") -> None:
 # Khởi tạo file log trace khi nạp module
 init_trace_logger()
 
-from src.core.ipc_interface import IIPCMechanism, IPCResult, IPCStatus
-from src.core.fault_injector import FaultInjector
-from src.core.shared_memory import SharedMemory
-from src.core.message_queue import MessagePacket, MessageQueue, MessageQueueCore
-from src.core.ipc_manager import (
+from src.core.ipc_interface import IIPCMechanism, IPCResult, IPCStatus  # noqa: E402
+from src.core.fault_injector import FaultInjector  # noqa: E402
+from src.core.shared_memory import SharedMemory  # noqa: E402
+from src.core.message_queue import MessagePacket, MessageQueue, MessageQueueCore  # noqa: E402
+from src.core.ipc_manager import (  # noqa: E402
     IPCManager,
     LifecycleState,
     ProcessDescriptor,

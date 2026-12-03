@@ -1,8 +1,20 @@
-# Mô Phỏng & Hiện Thực Trao Đổi Dữ Liệu Giữa Process (IPC)
+# Mô phỏng trao đổi dữ liệu bằng IPC
 
 > **Môn học:** Hệ điều hành  
-> **Đề tài:** Mô phỏng hoặc hiện thực trao đổi dữ liệu giữa process bằng **Shared Memory** và **Message Queue**; có trace và xử lý lỗi (Fault Injection).  
+> **Đề tài:** Mô phỏng trao đổi dữ liệu theo cơ chế **Shared Memory** và **Message Queue**, có trace và mô phỏng lỗi (Fault Injection).
 > **Nền tảng mục tiêu:** Desktop GUI (PyQt6 / Cross-platform)
+> **Bản đóng gói chạy trực tiếp (Windows .exe):** [Tải OS_IPC_09_Simulator.exe](https://drive.google.com/drive/folders/14hwbPLpyDXCkcFoKvYNo72GxU1Mn2aI6)
+
+## 🔗 Tài nguyên quan trọng
+
+| Tài nguyên | Liên kết |
+| --- | --- |
+| Source code và lịch sử Git | [GitHub repository](https://github.com/hnamhocit/he-dieu-hanh-2026) |
+| Báo cáo tóm tắt (Word, tối đa 10 trang) | [bao_cao_ipc_brief.docx](docs/bao_cao_ipc_brief.docx) |
+| Báo cáo đầy đủ (PDF, 20 trang) | [bao_cao_ipc.pdf](docs/bao_cao_ipc.pdf) |
+| Video báo cáo/demo | [Xem trên YouTube](https://youtu.be/7F7ulpxkKPk) |
+| Bản chạy Windows | [Thư mục tải OS_IPC_09_Simulator.exe](https://drive.google.com/drive/folders/14hwbPLpyDXCkcFoKvYNo72GxU1Mn2aI6) |
+| Kịch bản demo chi tiết | [demo/demo.md](demo/demo.md) |
 
 ---
 
@@ -13,7 +25,7 @@
 - [4. Công nghệ (Tech Stack) & Cấu trúc thư mục](#4-công-nghệ-tech-stack--cấu-trúc-thư-mục)
 - [5. Thiết kế kiến trúc & Tính năng cốt lõi](#5-thiết-kế-kiến-trúc--tính-năng-cốt-lõi)
 - [6. Định dạng dữ liệu I/O (CSV Specification)](#6-định-dạng-dữ-liệu-io-csv-specification)
-- [7. Tính đúng & Phương pháp Oracle (Verification)](#7-tính-đúng--phương-pháp-oracle-verification)
+- [7. Tính đúng & Kiểm chứng (Verification)](#7-tính-đúng--kiểm-chứng-verification)
 - [8. Đo lường & Benchmark hiệu năng](#8-đo-lường--benchmark-hiệu-năng)
 - [9. Quy trình làm việc nhóm (Workflow)](#9-quy-trình-làm-việc-nhóm-workflow)
 
@@ -55,7 +67,7 @@
 python src/main.py
 ```
 
-![Giao diện chính](docs/hdh32_main_window.png)
+![Giao diện chính](docs/hinh_anh/giao_dien_chinh.png)
 
 Giao diện ứng dụng PyQt6 được thiết kế chuẩn mực theo Wireframe với 4 phân khu chức năng:
 1. **Nạp & Kiểm tra kịch bản CSV (CSV Input):** Nhấn **Chọn file** để nạp file từ `data/input/*.csv`. Nhấn **Kiểm tra** để đọc và xác thực dữ liệu ở luồng nền; bắt lỗi hiển thị mã chi tiết (`INVALID_DATA`, `FILE_READ_ERROR`, `INVALID_CSV`).
@@ -67,10 +79,10 @@ Giao diện ứng dụng PyQt6 được thiết kế chuẩn mực theo Wirefram
 
 ## 2. Hướng dẫn kiểm thử (Testing)
 
-Dự án cung cấp sẵn kịch bản chạy thử nghiệm Terminal độc lập và bộ test case tự động toàn diện (99 tests passed, 100% assertions thực tế):
+Dự án cung cấp sẵn kịch bản chạy thử nghiệm Terminal độc lập và bộ test case tự động toàn diện:
 
 ### 2.1. Chạy nhanh kịch bản mô phỏng Terminal (Không cần cài thư viện ngoài)
-- **Shared Memory Bounded Buffer:** Giả lập đồng thời 3 Producers và 2 Consumers tranh chấp vùng nhớ đệm chung, hiển thị Trace Log chi tiết và Báo cáo đối soát Oracle:
+- **Shared Memory Bounded Buffer:** Chạy Producer/Consumer đồng thời, hiển thị Trace Log và đối chiếu kết quả:
   ```bash
   python3 tests/console_shm_test.py
   ```
@@ -106,15 +118,15 @@ pytest -v -s --cov=src tests/
 ## 3. Tổng quan đề tài & Yêu cầu kỹ thuật
 
 ### 3.1. Tổng quan đề tài
-Dự án hiện thực và trực quan hóa các cơ chế **Giao tiếp Liên tiến trình (IPC - Inter-Process Communication)** cơ bản trong Hệ điều hành:
-1. **Shared Memory:** Vùng nhớ chung cho phép các tiến trình đọc/ghi trực tiếp với tốc độ cao, đồng bộ hóa bằng Counting Semaphores (`empty`, `full`) và Mutex Lock để ngăn chặn tuyệt đối Race Condition, Deadlock và Starvation.
-2. **Message Queue:** Hàng đợi tin nhắn lưu trữ có cấu trúc theo dạng message-based, hỗ trợ phân loại độ ưu tiên (Priority Queue) và FIFO, đồng bộ hóa bằng Monitor Pattern (`Condition Variables`).
+Đồ án mô phỏng hai cơ chế IPC trong bài toán Producer–Consumer:
+1. **Shared Memory:** Bounded buffer vòng được đồng bộ bằng hai semaphore đếm (`empty`, `full`) và mutex.
+2. **Message Queue:** Hàng đợi thông điệp hỗ trợ FIFO và ưu tiên, đồng bộ bằng mutex cùng condition variables.
 
 **Mục tiêu trọng tâm:**
-- Xây dựng ứng dụng **Desktop GUI** trực quan, mượt mà, không block luồng giao diện (Non-blocking $O(1)$).
+- Xây dựng ứng dụng **Desktop GUI**; thao tác Core chạy qua worker để giao diện tiếp tục phản hồi.
 - Trực quan hóa dữ liệu truyền nhận dạng hoạt ảnh (**Animation**) trên widget ô nhớ chuyên dụng.
-- Cung cấp cơ chế **Trace log** chi tiết từng bước ở tầng nano giây, kiểm soát và mô phỏng các tình huống **xử lý lỗi** (Deadlock, Buffer Full/Empty, Timeout, Checksum, Delay).
-- Đo lường và đối soát tính đúng đắn với mô hình Oracle tính tay.
+- Cung cấp trace theo bước ở GUI và trace sự kiện có timestamp nano giây ở Core; mô phỏng các tình huống Buffer Full/Empty, Checksum và Delay.
+- Đối chiếu expected/actual bằng unit, integration, boundary và stress tests cùng các kịch bản CSV cố định.
 
 ### 3.2. Yêu cầu kỹ thuật & Ràng buộc bắt buộc
 
@@ -123,7 +135,7 @@ Dự án hiện thực và trực quan hóa các cơ chế **Giao tiếp Liên t
 | **Loại ứng dụng** | **Desktop GUI chạy đa nền tảng** (PyQt6). **CẤM Web App**, không chỉ làm console đơn thuần. |
 | **Ngôn ngữ** | Python (3.10+). **Bắt buộc tách rời tầng logic thuật toán khỏi tầng UI** (UI Thread không bao giờ bị freeze). |
 | **Dữ liệu I/O** | - **Input:** Nhập từ file `.csv` kịch bản mô phỏng (validate dữ liệu nghiêm ngặt, input lỗi/rỗng không được crash).<br>- **Output:** Hiển thị trực tiếp trên GUI và xuất file log trace chi tiết ra `.csv`. |
-| **Tính đúng & Oracle** | - Đối chiếu với pseudocode chuẩn và **Oracle tính tay**.<br>- Cung cấp bảng so sánh **Expected vs. Actual** cho: test thường, test biên, deadlock, tranh chấp tài nguyên (race condition), buffer overflow/underflow, timeout. |
+| **Tính đúng & kiểm chứng** | - Đối chiếu kết quả với thuật toán, invariant và test cases.<br>- Báo cáo expected/actual cho thao tác thường, buffer đầy/rỗng, wrap-around, priority/tie-breaking, CSV và payload. |
 | **Đo lường & Kiểm thử** | - Đầy đủ Unit Test, Integration Test, Stress Test.<br>- Đảm bảo kiểm chứng tính bất biến hệ thống: $Empty + Full = Capacity$. |
 
 ---
@@ -138,7 +150,7 @@ Dự án hiện thực và trực quan hóa các cơ chế **Giao tiếp Liên t
 | **Giao diện (GUI)** | **PyQt6** | Bộ công cụ Desktop GUI mạnh mẽ, hỗ trợ custom widget, layout linh hoạt và phân tách luồng qua `QTimer` / `pyqtSignal`. |
 | **Mô phỏng & Đồ họa** | **Custom MemorySlotsWidget** | Widget chuyên dụng hiển thị trạng thái các ô nhớ Shared Memory và con trỏ in/out theo thời gian thực. |
 | **Định dạng dữ liệu** | **Module `csv` chuẩn** | Đọc cấu hình/kịch bản test từ file `.csv` và xuất toàn bộ lịch sử trace log ra `.csv`. |
-| **Kiểm thử (Testing)** | **unittest / pytest** | Thực thi Unit Test, Integration Test và kiểm thử đối chiếu với mô hình tính tay (Oracle Verification). |
+| **Kiểm thử (Testing)** | **unittest / pytest** | Thực thi unit, integration, boundary và stress tests. |
 
 ### 4.2. Cấu trúc thư mục dự án
 
@@ -167,26 +179,35 @@ he-dieu-hanh-2026/
 │   └── main.py                 # Điểm khởi chạy ứng dụng GUI (Entrypoint)
 │
 ├── docs/                       # Tài liệu đặc tả kỹ thuật, thuật toán & báo cáo
-│   ├── tong_quan_de_tai.md     # Phần 1: Tổng quan đề tài mô phỏng IPC (HDH-85)
-│   ├── shared_memory_spec.md   # Đặc tả kỹ thuật, thuật toán, State Diagram & Invariants (HDH-10, HDH-87)
-│   ├── message_queue_spec.md   # Đặc tả kỹ thuật Message Queue & Monitor (HDH-14, HDH-22)
-│   ├── message_queue_algorithm.md # Báo cáo phân tích thuật toán Priority Queue & Tie-breaking
-│   ├── oracle_tinh_tay.md      # Bảng tính tay Oracle cho 8 kịch bản kiểm thử (HDH-33, HDH-92)
-│   ├── test_plan.md            # Kế hoạch kiểm thử chi tiết (HDH-19)
-│   └── checklist_cham_diem.md  # Tiêu chí chấm điểm bám sát đề cương
+│   ├── bao_cao_ipc.md          # Bản nguồn có thể chỉnh sửa
+│   ├── bao_cao_ipc.pdf         # Báo cáo hoàn chỉnh để đọc/nộp
+│   ├── Clean_Repo_Test_Report.md # Bằng chứng kiểm thử tại commit đã ghi trong báo cáo
+│   ├── kich_ban_demo_tiem_loi_hdh_116.md # Kịch bản video demo tiêm lỗi và trace
+│   ├── cau_hoi_van_dap_hdh_122.md # Bộ câu hỏi ôn bảo vệ đồ án
+│   ├── shared_memory_spec.md   # Đặc tả tham khảo Shared Memory
+│   ├── test_plan.md            # Kế hoạch kiểm thử
+│   └── hinh_anh/               # Ảnh giao diện, wireframe và bằng chứng trực quan
+│       ├── giao_dien_chinh.png
+│       ├── giao_dien_khoi_dong.png
+│       ├── ket_qua_mo_phong_csv.png
+│       ├── ket_qua_pytest_coverage.png
+│       ├── ket_qua_chay_ban_exe_windows.png
+│       ├── wireframe_giao_dien_ipc.drawio
+│       └── hinh_4_2_1_nap_kich_ban_csv.png ... hinh_4_2_6_benchmark.png
 │
 ├── data/
 │   ├── input/                  # File dữ liệu kịch bản đầu vào (.csv)
 │   │   ├── sample_messages.csv
 │   │   ├── sample_config.csv
 │   │   ├── test_slots.csv
-│   │   └── test_slots_edges.csv
+│   │   ├── test_slots_edges.csv
+│   │   └── priority_demo.csv   # Kịch bản Message Queue ưu tiên (dùng cho Hình 4.2-5)
 │   └── output/                 # File log trace chi tiết (.csv) được sinh ra khi chạy
 │       ├── trace_execution.csv
 │       └── trace_log_boundary.csv
 │
-└── tests/                      # Bộ kiểm thử tự động (99 tests passed)
-    ├── console_shm_test.py     # Mô phỏng Console đa luồng & Trace đối soát Oracle
+└── tests/                      # Bộ kiểm thử tự động
+    ├── console_shm_test.py     # Mô phỏng Shared Memory đa luồng và ghi trace
     ├── test_ipc_console.py     # Mô phỏng Console Message Queue Monitor states
     ├── test_shared_memory.py   # Unit test kiểm chứng Circular Buffer & Invariants
     ├── test_message_queue.py   # Unit test kiểm chứng Message Queue & Priority
@@ -239,7 +260,7 @@ he-dieu-hanh-2026/
    - **Buffer Empty (Underflow):** Đọc dữ liệu khi bộ đệm rỗng $\rightarrow$ chuyển sang trạng thái `BLOCKED` tại Semaphore full.
    - **Chống Deadlock:** Tuân thủ phân cấp khóa nghiêm ngặt và cơ chế Rollback Semaphore khi tranh chấp Mutex.
    - **Chống Starvation:** Hàng đợi đánh thức công bằng FIFO (Fair Queuing).
-   - **Mô phỏng lỗi:** Bơm độ trễ (`DELAY`) và làm sai lệch mã kiểm tra (`CHECKSUM`).
+   - **Mô phỏng lỗi:** Bơm độ trễ (`DELAY`) và mô phỏng từ chối gói có mã kiểm tra sai (`CHECKSUM`, trả về `ERR_CHECKSUM_FAILED`).
 
 ---
 
@@ -283,35 +304,23 @@ Ghi vết vi sự kiện chính xác theo tầng nano giây phục vụ kiểm c
 
 ---
 
-## 7. Tính đúng & Phương pháp Oracle (Verification)
+## 7. Tính đúng & Kiểm chứng (Verification)
 
-Để chứng minh tính đúng đắn của giải thuật, nhóm sử dụng **Mô hình Oracle tính tay và Hệ bất biến toán học** để so sánh `Expected` và `Actual` (toàn bộ 99 tests tự động đã đạt 100% assertions):
+Kết quả được đối chiếu bằng unit/integration tests, ca biên, stress test và kịch bản CSV cố định. Các nhóm ca gồm thao tác thường, buffer đầy/rỗng, capacity 1 và wrap-around, FIFO/priority, payload 100/101 ký tự, CSV lỗi và DELAY/CHECKSUM. Báo cáo expected/actual, giới hạn của từng kết luận và bằng chứng đã lưu nằm trong [báo cáo chính](docs/bao_cao_ipc.md#mục-4-kiểm-chứng-và-trực-quan-hóa).
 
-| Mã Test Case | Loại kịch bản | Mô tả điều kiện đầu vào | Kết quả kỳ vọng (Expected) | Kết quả thực tế (Actual) | Đánh giá |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | Test cơ bản | Ghi 1 tin, đọc 1 tin trên Shared Memory | Đọc đúng nội dung, thứ tự FIFO, xóa sạch ô nhớ sau đọc | Dữ liệu nguyên vẹn, ô nhớ trả về `None`, con trỏ tịnh tiến đúng | **ĐẠT (PASSED)** |
-| **TC-02** | Buffer Overflow | Ghi liên tiếp khi Buffer đã đầy | Hệ thống từ chối an toàn với cờ `BLOCKED`, không crash | Trả về `IPCResult(status='BLOCKED')`, `empty=0` | **ĐẠT (PASSED)** |
-| **TC-03** | Buffer Underflow | Đọc khi bộ đệm rỗng hoàn toàn | Trả về cờ `BLOCKED`, tiến trình ghi nhận vào danh sách chờ | Trả về `status='BLOCKED'`, `full=0`, không busy-wait | **ĐẠT (PASSED)** |
-| **TC-04** | Tranh chấp tải cao | Nhiều Producer và Consumer cùng chạy song song | Mutex bảo vệ loại trừ tương hỗ, không mất/trùng dữ liệu | 3 Producers & 2 Consumers chạy đa luồng an toàn 100% | **ĐẠT (PASSED)** |
-| **TC-05** | Wrap-around con trỏ | Ghi và đọc vượt quá dung lượng mảng | Con trỏ `in_ptr`, `out_ptr` tịnh tiến modulo tuần hoàn | Modulo wrap-around $0 \rightarrow capacity-1 \rightarrow 0$ chính xác | **ĐẠT (PASSED)** |
-| **TC-06** | Priority Queue | Nạp tin thường và tin ưu tiên cao vào Message Queue | Tin có priority lớn hơn được lấy ra trước | Gói tin ưu tiên cao vượt lên đầu hàng đợi chính xác | **ĐẠT (PASSED)** |
-| **TC-07** | Guard Payload Limit | Gửi gói tin dài 100 ký tự (hợp lệ) và 101 ký tự (vượt biên) | Gói 100 nạp thành công; Gói 101 bị Guard chặn trả về `status='ERROR'` | Core kiểm soát biên, không nạp gói 101 vào buffer, dữ liệu an toàn | **ĐẠT (PASSED)** |
-| **TC-08** | Tie-breaking Priority | Hai tin nhắn có cùng Priority = 5 gửi liên tiếp | Gói tin gửi trước ($t_1$) được rút ra trước gói gửi sau ($t_2$) theo luật FIFO | Trật tự hàng đợi bảo toàn FIFO khi trùng mức ưu tiên | **ĐẠT (PASSED)** |
+GUI ở chế độ non-blocking ghi `BLOCKED` rồi chuyển bước; đây không phải bằng chứng rằng một OS process đã chờ và được đánh thức. Cơ chế phục hồi crash sau 300 ms chưa được xác nhận, nên không được tính là ca đạt.
 
 ---
 
 ## 8. Đo lường & Benchmark hiệu năng
 
-Ứng dụng cung cấp các kịch bản kiểm tra áp lực và đo lường thông số:
-- **Throughput (Thông lượng):** Số lượng gói tin xử lý liên tục trong 1 giây (đạt > 4.000 msg/s trên Core IPC).
-- **Latency (Độ trễ):** Thời gian chuyển giao dữ liệu giữa Producer và Consumer ở mức microsecond.
-- **Tính toàn vẹn Trace Log:** Xác thực thứ tự đơn điệu tăng dần của timestamp và không bị đè vỡ chữ dưới tải cao.
+Benchmark giao diện chạy 1.000 thông điệp, buffer 16, ba lần mỗi cơ chế. Bảng số liệu và giới hạn phép đo được trình bày ở Mục 5.1 của [báo cáo chính](docs/bao_cao_ipc.md#mục-5-hiệu-năng-độ-phức-tạp-và-giới-hạn). Đây là kết quả của mô phỏng Python trong một worker; không dùng để kết luận Message Queue của OS thật nhanh hơn Shared Memory.
 
 ---
 
 ## 9. Quy trình làm việc nhóm (Workflow)
 
-Thành viên dự án tuân thủ nghiêm ngặt quy trình Git & Jira được quy định tại **[MEMBER_WORKFLOW.md](file:///home/hnamhocit/Workspace/learning/he-dieu-hanh-2026/MEMBER_WORKFLOW.md)**:
+Thành viên dự án tuân thủ nghiêm ngặt quy trình Git & Jira được quy định tại **[MEMBER_WORKFLOW.md](MEMBER_WORKFLOW.md)**:
 
 - **1 Jira Task = 1 Feature Branch = 1 Pull Request**.
 - Nhánh cơ sở: luôn xuất phát từ `develop`.

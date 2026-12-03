@@ -93,7 +93,7 @@ class MainWindow(QMainWindow):
         self._produced = self._consumed = self._failed = 0
         self.setWindowTitle("OS_IPC_09 - Desktop IPC Simulator")
         self.resize(1180, 980)
-        self.setMinimumSize(940, 700)
+        self.setMinimumSize(800, 580)
         self.setStyleSheet(STYLESHEET)
         self._build_layout()
         self._set_state(UIState.EMPTY)
@@ -219,6 +219,7 @@ class MainWindow(QMainWindow):
         self.priority_checkbox.setObjectName("priorityCheckBox")
         self.priority_checkbox.setEnabled(False)
         self.priority_checkbox.setToolTip("Chỉ kích hoạt khi chọn cơ chế Message Queue")
+        self.priority_checkbox.toggled.connect(self._on_configuration_changed)
         layout.addWidget(self.priority_checkbox)
         self.mechanism_combo.currentIndexChanged.connect(self._on_mechanism_changed)
         controls = QHBoxLayout()
@@ -238,7 +239,7 @@ class MainWindow(QMainWindow):
             controls.addWidget(button, 1)
         layout.addLayout(controls)
         self.control_state_label = _label("")
-        self.buffer_spin.valueChanged.connect(self._capacity_changed)
+        self.buffer_spin.valueChanged.connect(self._on_configuration_changed)
         return group
 
     def _actor_card(self, title, name, counter_labels):
@@ -440,6 +441,14 @@ class MainWindow(QMainWindow):
         self.priority_checkbox.setEnabled(editable and is_mq)
         if not is_mq:
             self.priority_checkbox.setChecked(False)
+        self._on_configuration_changed()
+
+    @pyqtSlot()
+    def _on_configuration_changed(self):
+        if self.state == UIState.READY:
+            self._reset()
+        else:
+            self._capacity_changed(self.buffer_spin.value())
 
     def _set_state(self, state: UIState):
         self.state = state
@@ -652,6 +661,7 @@ class MainWindow(QMainWindow):
         follow_tail = scrollbar.value() >= scrollbar.maximum() - 1
         status = str(values[6]).strip().upper()
         background, foreground = TRACE_STATUS_COLORS.get(status, TRACE_DEFAULT_COLORS)
+        self.trace_table.setUpdatesEnabled(False)
         row = self.trace_table.rowCount()
         self.trace_table.insertRow(row)
         for column, value in enumerate(values):
@@ -660,6 +670,7 @@ class MainWindow(QMainWindow):
             item.setForeground(QColor(foreground))
             item.setToolTip(str(value))
             self.trace_table.setItem(row, column, item)
+        self.trace_table.setUpdatesEnabled(True)
         if follow_tail:
             self.trace_table.scrollToBottom()
         self.export_button.setEnabled(True)

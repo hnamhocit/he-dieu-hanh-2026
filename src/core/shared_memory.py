@@ -10,7 +10,6 @@ Python version: 3.10+
 
 from __future__ import annotations
 
-import copy
 import threading
 import time
 from typing import Any
@@ -26,7 +25,7 @@ class SharedMemory(IIPCMechanism):
     Độ phức tạp:
     - Thời gian:
       * produce(): O(1) trường hợp thường, O(k) khi có fault injection (k=delay)
-      * consume(): O(1)  
+      * consume(): O(1)
       * get_state(): O(n) do copy buffer (n=capacity)
     - Không gian: O(n) (n=capacity)
     - Semaphore chi phí: O(1) cho acquire/release
@@ -161,7 +160,8 @@ class SharedMemory(IIPCMechanism):
         Returns:
             IPCResult: Kết quả thao tác kèm trạng thái "SUCCESS" hoặc "BLOCKED".
         """
-        # Tầng Guard bảo vệ biên cực đại: không cho phép payload vượt quá 100 ký tự (Kịch bản 7 Oracle)
+        # Tầng Guard bảo vệ biên cực đại: không cho phép payload vượt quá 100 ký tự
+        # (Kịch bản 7 Oracle)
         msg_str = ""
         if isinstance(item, str):
             msg_str = item
@@ -175,11 +175,18 @@ class SharedMemory(IIPCMechanism):
                 status=IPCStatus.ERROR.value,
                 data=None,
                 success=False,
-                detail=f"Payload vượt quá giới hạn 100 ký tự (độ dài: {len(msg_str)}). Bị chặn bởi tầng Guard.",
+                detail=(
+                    f"Payload vượt quá giới hạn 100 ký tự (độ dài: {len(msg_str)}). "
+                    "Bị chặn bởi tầng Guard."
+                ),
             )
 
         # Xử lý mô phỏng độ trễ (Fault Injection - DELAY) trước khi vào đoạn găng
         sim_error, delay_sec = self._extract_error_and_delay(item)
+        if sim_error == "CHECKSUM":
+            log_trace("FAULT_CHECKSUM", f"Process: {process_id}")
+            return IPCResult(status=IPCStatus.ERROR.value, success=False, detail="ERR_CHECKSUM_FAILED")
+
         if sim_error == "DELAY" or delay_sec > 0:
             actual_delay = delay_sec if delay_sec > 0 else 0.05
             time.sleep(actual_delay)
@@ -274,16 +281,7 @@ class SharedMemory(IIPCMechanism):
 
             self._record_event(events, "WRITING", slot_index, process_id)
 
-            # Mô phỏng Fault Injector: CHECKSUM nếu được cấu hình
-            stored_item = item
-            if sim_error == "CHECKSUM":
-                log_trace("FAULT_CHECKSUM", f"Process: {process_id}")
-                if isinstance(stored_item, dict):
-                    stored_item = dict(stored_item)
-                    stored_item["checksum"] = "ERR_CHECKSUM_FAILED"
-                    stored_item["is_corrupted"] = True
-
-            self._buffer[slot_index] = stored_item
+            self._buffer[slot_index] = item
             log_trace("WRITE_SLOT", f"Slot: {slot_index}")
 
             self._in_ptr = (self._in_ptr + 1) % self._capacity
@@ -515,7 +513,10 @@ class SharedMemory(IIPCMechanism):
                 - "step": Số thứ tự thao tác tích lũy (phục vụ Trace log).
         """
         with self._state_lock:
-            blocked_list = list(self._blocked_producers.keys()) + list(self._blocked_consumers.keys())
+            blocked_list = (
+                list(self._blocked_producers.keys())
+                + list(self._blocked_consumers.keys())
+            )
             mutex_val = 0 if self._mutex.locked() else 1
             empty_val = self._capacity - self._count
             full_val = self._count
@@ -549,17 +550,24 @@ class SharedMemory(IIPCMechanism):
         """
         with self._state_lock:
             if not (0 <= self._count <= self._capacity):
-                return False, f"Vi phạm bất biến count: {self._count} ngoài [0, {self._capacity}]"
+                return False, (
+                    f"Vi phạm bất biến count: {self._count} ngoài [0, {self._capacity}]"
+                )
             if not (0 <= self._in_ptr < self._capacity):
-                return False, f"Vi phạm bất biến in_ptr: {self._in_ptr} ngoài [0, {self._capacity - 1}]"
+                return False, (
+                    f"Vi phạm bất biến in_ptr: {self._in_ptr} ngoài [0, {self._capacity - 1}]"
+                )
             if not (0 <= self._out_ptr < self._capacity):
-                return False, f"Vi phạm bất biến out_ptr: {self._out_ptr} ngoài [0, {self._capacity - 1}]"
+                return False, (
+                    f"Vi phạm bất biến out_ptr: {self._out_ptr} ngoài [0, {self._capacity - 1}]"
+                )
 
             actual_occupied = sum(1 for slot in self._buffer if slot is not None)
             if actual_occupied != self._count:
                 return (
                     False,
-                    f"Số ô chứa dữ liệu thực tế ({actual_occupied}) không khớp self._count ({self._count})",
+                    f"Số ô chứa dữ liệu thực tế ({actual_occupied}) "
+                    f"không khớp self._count ({self._count})",
                 )
 
             return True, "Hệ thống bảo toàn tuyệt đối mọi bất biến đồng bộ."

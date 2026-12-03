@@ -209,15 +209,12 @@ class TestSharedMemory(unittest.TestCase):
         # 2. CHECKSUM
         item_chk = {"id": 2, "simulate_error": "CHECKSUM", "message": "Original"}
         res2 = self.shm.produce(item_chk, "P_Chk")
-        self.assertTrue(res2.success)
-
-        # Consume ra và kiểm tra
-        consumed_1 = self.shm.consume("C1").data
-        self.assertEqual(consumed_1["id"], 1)
-
-        consumed_2 = self.shm.consume("C1").data
-        self.assertEqual(consumed_2["id"], 2)
-        self.assertEqual(consumed_2.get("checksum"), "ERR_CHECKSUM_FAILED")
+        self.assertFalse(res2.success)
+        self.assertEqual(res2.status, IPCStatus.ERROR.value)
+        self.assertEqual(res2.detail, "ERR_CHECKSUM_FAILED")
+        self.assertEqual(self.shm.count, 1)
+        self.assertEqual(self.shm.consume("C1").data["id"], 1)
+        self.assertEqual(self.shm.consume("C1", timeout=0).status, IPCStatus.BLOCKED.value)
 
     def test_concurrent_multithreaded_producer_consumer(self) -> None:
         """Kiểm tra an toàn đa luồng tải cao không bị Race Condition hay Deadlock (HDH-86)."""

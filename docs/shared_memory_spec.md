@@ -188,6 +188,10 @@ Algorithm Produce(item, process_id, timeout, events):
             events      - Danh sách lưu snapshot phục vụ GUI animation
     Output: IPCResult   - Đối tượng trạng thái SUCCESS hoặc BLOCKED
 
+    if item.simulate_error == "CHECKSUM":
+        log_trace("FAULT_CHECKSUM", process_id)
+        return IPCResult(status=ERROR, success=False, detail="ERR_CHECKSUM_FAILED")
+
     // 1. Mô phỏng độ trễ (Fault Injection: DELAY) trước đoạn găng
     if item has simulate_error == "DELAY" or item.delay_ms > 0:
         sleep(item.delay_ms / 1000.0)
@@ -230,10 +234,6 @@ Algorithm Produce(item, process_id, timeout, events):
 
         if events is not None:
             record_event(events, phase="LOCKED", slot=slot_index, process_id=process_id)
-
-        // Xử lý mô phỏng lỗi Checksum nếu có
-        if item.simulate_error == "CHECKSUM":
-            item.checksum = "ERR_CHECKSUM_FAILED"
 
         buffer[slot_index] = item
         log_trace("WRITE_SLOT", slot_index)
