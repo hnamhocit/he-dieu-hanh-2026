@@ -5,6 +5,17 @@
 > **Nền tảng mục tiêu:** Desktop GUI (PyQt6 / Cross-platform)
 > **Bản đóng gói chạy trực tiếp (Windows .exe):** [Tải OS_IPC_09_Simulator.exe](https://drive.google.com/drive/folders/14hwbPLpyDXCkcFoKvYNo72GxU1Mn2aI6)
 
+## 🔗 Tài nguyên quan trọng
+
+| Tài nguyên | Liên kết |
+| --- | --- |
+| Source code và lịch sử Git | [GitHub repository](https://github.com/hnamhocit/he-dieu-hanh-2026) |
+| Báo cáo tóm tắt (Word, tối đa 10 trang) | [bao_cao_ipc_brief.docx](docs/bao_cao_ipc_brief.docx) |
+| Báo cáo đầy đủ (PDF, 20 trang) | [bao_cao_ipc.pdf](docs/bao_cao_ipc.pdf) |
+| Video báo cáo/demo | [Xem trên YouTube](https://youtu.be/7F7ulpxkKPk) |
+| Bản chạy Windows | [Thư mục tải OS_IPC_09_Simulator.exe](https://drive.google.com/drive/folders/14hwbPLpyDXCkcFoKvYNo72GxU1Mn2aI6) |
+| Kịch bản demo chi tiết | [demo/demo.md](demo/demo.md) |
+
 ---
 
 ## 📌 Mục lục

@@ -109,5 +109,6 @@ data/output/*.csv
 
 # Internal documents and lock files
 *.docx
+!docs/bao_cao_ipc_brief.docx
 .~lock.*#
 .aider*
